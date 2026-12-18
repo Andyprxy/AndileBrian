@@ -1,1 +1,1 @@
-{"name":"Ludo Royale","short_name":"Ludo","start_url":"./","scope":"./","display":"standalone","background_color":"#130e50","theme_color":"#130e50","icons":[{"src":"assets/icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Ludo Royale","short_name":"Ludo","start_url":"./","scope":"./","orientation":"portrait","display":"fullscreen","background_color":"#065335","theme_color":"#065335","icons":[{"src":"assets/icon.png","sizes":"512x512","type":"image/png"}]}
