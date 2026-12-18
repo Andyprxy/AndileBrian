@@ -17,9 +17,20 @@ const names=()=>people.map(p=>esc(p.name))
 const opponent=()=>kind==='bot'?'Nova':names()[1-me]
 const order=()=>[names()[g.host],g.kind==='bot'?'Nova':names()[1-g.host]]
 const key=()=>'match'+me
+const glyph={
+ expand:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
+ gear:'<path d="M9 4l1-2h4l1 2 2 1 2 .1 2 3.5-1 1.8v3.2l1 1.8-2 3.5-2 .1-2 1-1 2h-4l-1-2-2-1-2-.1-2-3.5 1-1.8v-3.2L3 8.6l2-3.5L7 5Z"/><circle cx="12" cy="12" r="3.3"/>',
+ leave:'<path d="M20 12H4m7-7-7 7 7 7"/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3Zm13-1q4 4 0 8m3-11q6 7 0 14"/>',
+ mute:'<path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6"/>',
+ chat:'<path d="M21 11a9 8 0 0 1-9 8l-7 2 1-4a9 8 0 1 1 15-6Z"/><path d="M8 11h.1m4 0h.1m4 0h.1"/>',
+ rank:'<path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3q0 7 5 7m9-7h4q0 7-5 7m-4 3v5m-5 1h10"/>',
+ help:'<path d="M8 8a4 4 0 1 1 6 3.5q-2 1-2 3M12 19h.1"/>'
+}
+const symbol=k=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyph[k]+'</svg>'
 const icon={gear:'⚙',back:'‹',rank:'♛',exit:'⇄',chat:'•••',help:'?',sound:'♫',close:'×'}
 function btn(a,t,c='',i=''){return '<button class="'+c+'" data-action="'+a+'" data-i="'+i+'">'+t+'</button>'}
-function round(a,label){return '<button class="round" aria-label="'+label+'" data-action="'+a+'">'+icon[a]+'</button>'}
+function round(a,label){return '<button class="round" aria-label="'+label+'" data-action="'+a+'">'+(glyph[a]?symbol(a):icon[a])+'</button>'}
 function notice(t){let el=$('#toast');el.textContent=t;el.className='up';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',2400)}
 function popup(title,html){modal.innerHTML=round('close','Close')+'<h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal()}
 const crown='<svg class="crown" viewBox="0 0 100 72"><path d="M8 16L32 34 50 5 69 34 92 16 81 61Q52 50 19 61Z" fill="#ffbb08" stroke="#ffe976" stroke-width="5"/><path d="M20 67Q50 56 80 67" fill="none" stroke="#ffba1a" stroke-width="7"/><path fill="#ff4230" d="M50 25l8 12-8 10-8-10Z"/><g fill="#ffdf45"><circle cx="8" cy="15" r="7"/><circle cx="50" cy="7" r="7"/><circle cx="92" cy="15" r="7"/></g></svg>'
@@ -40,11 +51,12 @@ function header(){
  return '<header>'+btn('gear',avatar(me),'profile')+'<div><strong>'+names()[me]+' '+esc(people[me].flag)+'</strong><div class="stats"><span>⚄ '+a[0]+'</span><span>🏆 '+a[1]+'</span><span>★ '+a[2]+'</span></div></div>'+round('rank','Scoreboard')+round('gear','Settings')+'</header>'
 }
 function select(){
- document.body.className=""
+ document.body.className=''
  page='select';wire?.close();wire=null;connected=partner=false;lastSeen=0;settings({sound:true})
- app.innerHTML='<section class="center">'+logo+'<h2>Who’s playing?</h2><div class="players">'+people.map((p,i)=>btn('enter',avatar(i)+'<strong>'+names()[i]+'</strong><span>' +esc(p.flag)+'</span>','tile',i)).join('')+'</div><p>'+(join?'Invite for '+names()[+join[2]]+' · choose your profile to join':'Choose your profile to play')+'</p></section>'
+ app.innerHTML='<section class="center entrance">'+logo+'<h2>Who’s playing?</h2><div class="players">'+people.map((p,i)=>btn('enter',avatar(i)+'<strong>'+names()[i]+'</strong><span>' +esc(p.flag)+'</span>','tile',i)).join('')+'</div><p>'+(join?'Invite for '+names()[+join[2]]+' · choose your profile to join':'Select your player to begin')+'</p></section>'
 }
 function home(){
+ document.body.className=''
  page='home';epoch++;clearTimeout(botTimer);busy=false;pending=offer=null;g=null
  let old=read(key(),null)
  app.innerHTML=header()+'<section class="center lobby">'+logo+
@@ -71,7 +83,7 @@ function gear(){
  let p=people[me]
  popup('Settings','<form id="prefs">'+avatar(me)+'<label>Browser PIN<input name="pin" type="password" autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" placeholder="4 digits · optional"></label><label>Remove PIN<input name="remove" type="checkbox"></label><label>Photo<input type="file" accept="image/*" id="photo"></label><label>Use original portrait<input type="checkbox" name="reset"></label><label>Name<input name="name" maxlength="14" required value="'+esc(p.name)+'"></label><label>Flag<select name="flag">'+['🇿🇦','🇱🇸','🇸🇿','🇿🇼','🇧🇼','🇲🇿','🇳🇦','🇳🇬','🇿🇲','🇰🇪','🇺🇸','🇬🇧','🇮🇳','❤️','🏳️'].map(f=>'<option '+(p.flag===f?'selected':'')+'>'+f+'</option>').join('')+'</select></label>'+
  ['sound','music','vibrate','fast'].map((k,i)=>'<label>'+['Sound effects','Music','Vibration','Fast moves'][i]+'<input name="'+k+'" type="checkbox" '+(p[k]?'checked':'')+'></label>').join('')+
- ['theme','style','dots'].map((k,i)=>'<label>'+['Board','Pawns','Die dots'][i]+'<select name="'+k+'">'+[['Royale','Midnight','Berry'],['Glossy','Matte'],['Red','Black','Blue']][i].map((t,j)=>'<option value="'+j+'" '+(p[k]===j?'selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('')+'<button class="green wide">Save</button></form>'+btn('test','♫ Test sounds')+(room&&page==='home'?btn('forget','Unpair browser'):''))
+ ['theme','style','dots'].map((k,i)=>'<label>'+['Board','Pawns','Die dots'][i]+'<select name="'+k+'">'+[['Sunshine','Midnight','Berry'],['Crystal','Satin'],['Red','Black','Blue']][i].map((t,j)=>'<option value="'+j+'" '+(p[k]===j?'selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('')+'<button class="green wide">Save</button></form>'+btn('test','♫ Test sounds')+(room&&page==='home'?btn('forget','Unpair browser'):''))
  $('#prefs').onsubmit=async e=>{
   e.preventDefault()
   let f=new FormData(e.target),file=$('#photo').files[0]
@@ -171,7 +183,7 @@ function beat(){
 }
 function presence(){
  partner=connected&&Date.now()-lastSeen<10500
- let t=partner?names()[1-me]+' online':!room?'Private room · Invite a friend':connected?'Waiting for '+names()[1-me]:'Connecting…'
+ let t=partner?names()[1-me]+' online':!room?'Private room · Invite '+names()[1-me]:connected?'Waiting for '+names()[1-me]:'Connecting…'
  for(let el of document.querySelectorAll('#presence'))el.innerHTML=t
 }
 function waiting(){
@@ -196,15 +208,45 @@ async function begin(match,resume=false){
  page='game';fx('ping');finishFrame();beat()
 }
 function can(){return !busy&&(kind==='local'||g.turn===view)&&(kind!=='online'||partner)&&!pending}
+async function fullscreen(){
+ try{
+  if(document.fullscreenElement){await document.exitFullscreen();return}
+  if(!document.documentElement.requestFullscreen){
+   notice('Use Add to Home Screen for full screen')
+   return
+  }
+  await document.documentElement.requestFullscreen()
+  try{await screen.orientation.lock('portrait')}catch{}
+ }catch{notice('Try Add to Home Screen for full screen')}
+}
 function player(s){
  let active=g.turn===s,id=kind==='bot'&&s?2:s?1-g.host:g.host
- let dice=btn('roll',die(g.last[s]),'dice'+(active?' current':'')+(active&&can()&&!g.die?' ready':''),s)
- return '<div class="bar '+(s===view?'bottom':'top')+' c'+color(g,s)+'"><div class="identity">'+avatar(id)+'<div>'+order()[s]+'<small>⚔ '+g.kills[s]+' &nbsp; ☠ '+g.kills[1-s]+'</small></div></div>'+dice+'</div>'
+ let ready=active&&can()&&!g.die
+ let dice='<button aria-label="Roll for '+order()[s]+'" data-action="roll" data-i="'+s+'" class="dice'+(active?' current':'')+(ready?' ready':'')+'" '+(ready?'':'disabled')+'>'+die(g.last[s])+'</button>'
+ const finished=g.p[s].filter(d=>d===56).length
+ return `<div class="bar ${s===view?'bottom':'top'} c${color(g,s)} ${active?'playing':''}">
+   <div class="identity">${avatar(id)}<div class="details">
+    <strong>${order()[s]}</strong>
+    <small>${points(g.p[s])} pts <span>·</span> ${g.kills[s]} taken</small>
+    <div class="progress" aria-label="${finished} home">${g.p[s].map(d=>'<i class="'+(d===56?'done':'')+'"></i>').join('')}</div>
+   </div></div>${dice}</div>`
 }
 function draw(){
+ document.body.className='match'
  let p=people[me],active=can()
- let line=kind==='online'&&!partner?'Waiting for partner…':pending?'Sending…':(kind==='local'||g.turn!==view?order()[g.turn]+' · ':'')+(kind!=='local'&&g.turn!==view?'Thinking…':g.die?'Tap a pawn':'Roll the die')
- app.innerHTML='<section class="game theme'+p.theme+' style'+p.style+' dots'+p.dots+'"><nav>'+round('leave','Leave match')+'<b id="clock">'+modes[mode]+'</b>'+round('gear','Settings')+'</nav>'+player(1-view)+'<div class="board">'+board(g,view,order())+'<div id="tokens">'+tokens(g,view,active)+'</div></div>'+player(view)+'<footer>'+round(kind==='online'?'chat':'help',kind==='online'?'Chat':'Rules')+'<strong id="turn">'+line+'</strong>'+(mode===3&&active&&!g.die&&g.power[g.turn]?btn('power','ϟ 6','power'):round('sound','Toggle effects'))+'</footer></section>'
+ let line=kind==='online'&&!partner?'Waiting for partner…':pending?'Sending…':
+   (kind==='local'||g.turn!==view?order()[g.turn]+' · ':'')+
+   (kind!=='local'&&g.turn!==view?'Thinking…':g.die?'Tap a pin':'Roll the die')
+ app.innerHTML=`<section class="game theme${p.theme} style${p.style} dots${p.dots}">
+ <nav>${round('leave','Leave match')}<div class="wordmark">${crown}LUDO <span>ROYALE</span></div>${round('expand','Toggle full screen')}</nav>
+ ${player(1-view)}
+ <div class="board">${board(g,view,p.theme)}<div id="tokens">${tokens(g,view,active)}</div></div>
+ ${player(view)}
+ <div class="prompt"><strong id="turn" role="status">${line}</strong></div>
+ <footer>${round(kind==='online'?'chat':'help',kind==='online'?'Chat':'Rules')}
+ ${mode===3&&active&&!g.die&&g.power[g.turn]?btn('power','ϟ 6','power'):round(p.sound?'sound':'mute','Toggle effects')}
+ <div class="mode"><small>${kind==='online'?'Online':kind==='bot'?'Computer':'Pass & play'}</small><b id="clock">${modes[mode]}</b></div>
+ ${round('gear','Settings')}</footer></section>`
  tickClock()
 }
 function finishFrame(){
@@ -225,11 +267,11 @@ async function animate(){
  let mark=epoch,e=g.event
  busy=true
  let line=$('#turn')
- if(line)line.textContent=order()[e.s]
+ if(line)line.textContent=order()[e.s]+(e.n?' · Rolling…':e.action==='move'?' · Moving…':'')
  if(e.n){
   fx('roll')
   let el=$('.dice[data-i="'+e.s+'"]')
-  el.classList.add('rolling')
+  el.classList.remove('ready');el.classList.add('rolling')
   for(let i=0;i<8;i++){el.innerHTML=die(1+Math.floor(Math.random()*6));await sleep(68)}
   el.innerHTML=die(e.n);el.classList.remove('rolling')
   if(e.n===6)fx('six')
@@ -241,7 +283,7 @@ async function animate(){
   let stage=$('#tokens')
   function step(){
    let box=document.createElement('div');box.innerHTML=tokens(temp,view,false)
-   for(let child of box.children){let a=stage.querySelector('#'+child.id);a.classList.remove('active');a.style.cssText=child.style.cssText+';transition-duration:'+speed+'ms'}
+   for(let child of box.children){let a=stage.querySelector('#'+child.id);a.classList.remove('active');a.classList.toggle('docked',child.classList.contains('docked'));a.style.cssText=child.style.cssText+';transition-duration:'+speed+'ms'}
   }
   let piece=$('#p'+e.s+e.i);piece.style.zIndex=9
   for(let d=e.from+1;d<=e.to;d++){
@@ -260,6 +302,7 @@ async function animate(){
  if(mark===epoch)finishFrame()
 }
 function result(){
+ document.body.className=''
  page='result';modal.close();save(key(),null)
  let winner=g.win===2?2:g.win?1-g.host:g.host
  merge([{id:g.id,win:winner,kills:g.kills,mode,kind,host:g.host,date:Date.now()}])
@@ -333,7 +376,7 @@ document.addEventListener('click',async e=>{
   if(read(key(),null)&&!confirm('Replace your saved match?'))return
   kind==='online'?challenge():begin(start(mode,shade,kind,me));break
  case 'resume':begin(read(key(),null),true);break
- case 'help':popup('How to play','<p>'+rules[mode]+'</p><p>Tap the glowing die, then a bouncing pawn. Move clockwise. Stars are safe. Landing on a rival elsewhere sends all their pawns on that square back to base.</p><p>Roll again on a six, capture or finish. Three consecutive sixes end your turn. Use an exact roll to reach the centre. Scores count steps plus ten per finished pawn.</p>');break
+ case 'help':popup('How to play','<p>'+rules[mode]+'</p><p>Tap the glowing die, then a bouncing pin. Move clockwise. Stars are safe. Landing on a rival elsewhere sends all their pawns on that square back to base.</p><p>Roll again on a six, capture or finish. Three consecutive sixes end your turn. Use an exact roll to reach the centre. Scores count steps plus ten per finished pawn.</p>');break
  case 'accept':
   if(read(key(),null)&&!confirm('Replace your saved match?'))return
   modal.close();accepted=invite.id;mode=invite.mode;waiting();break
@@ -352,8 +395,10 @@ document.addEventListener('click',async e=>{
   if(!busy)popup('Leave match?',btn('back','Save & exit','wide')+btn('resign','Resign match','wide')+btn('close','Keep playing'))
   break
  case 'resign':modal.close();act('resign',kind==='local'?g.turn:view);break
+ case 'expand':await fullscreen();break
+ case 'mute':
  case 'sound':
-  let p=people[me];p.sound=!p.sound;p.stamp=Date.now();settings(p);save('players',people);notice(p.sound?'Effects on':'Effects off');fx('ping');break
+  let p=people[me];p.sound=!p.sound;p.stamp=Date.now();settings(p);save('players',people);notice(p.sound?'Effects on':'Effects off');fx('ping');if(!busy)draw();break
  case 'replay':
   modal.close()
   if(kind!=='online')restart()
